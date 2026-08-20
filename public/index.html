@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConnectPulse - Real-Time Video & Collaboration</title>
+  <meta name="description" content="Secure, end-to-end encrypted multi-user video conferencing, collaborative whiteboard, and real-time file sharing app.">
+  <!-- Remix Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css">
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Application Header -->
+  <header class="app-header">
+    <a href="#" class="brand" id="brandBtn">
+      <img src="assets/logo.png" alt="ConnectPulse Logo" class="brand-logo">
+      <span class="brand-name">ConnectPulse</span>
+    </a>
+
+    <div class="header-actions">
+      <div class="badge-security" id="securityBadgeBtn" title="Click to view encryption security details">
+        <i class="ri-shield-keyhole-line"></i>
+        <span>E2E Secured</span>
+      </div>
+
+      <div class="user-pill" id="userProfileBtn">
+        <div class="user-avatar" id="userAvatarPill" style="background-color: #6366f1;">?</div>
+        <span id="userNamePill" style="font-size: 0.88rem; font-weight: 600;">Sign In</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="appMain">
+
+    <!-- VIEW 1: LOBBY / DASHBOARD -->
+    <section id="lobbyView" class="view-section active">
+      <div class="lobby-container">
+        
+        <!-- Left Hero Section -->
+        <div class="lobby-hero">
+          <h1>Seamless <span>Video Calls</span> & Real-Time Collaboration</h1>
+          <p>Multi-user WebRTC video conferencing, collaborative interactive whiteboard, and instant encrypted file sharing in one unified workspace.</p>
+
+          <div class="action-cards">
+            <!-- Start Instant Meeting -->
+            <div class="glass-card card-box">
+              <div class="card-title">
+                <i class="ri-video-add-fill" style="color: var(--primary); font-size: 1.4rem;"></i>
+                <span>Instant Meeting</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Create a new secure meeting room and invite team members with a unique code.</p>
+              <button class="btn btn-primary" id="startMeetingBtn" style="width: 100%;">
+                <i class="ri-add-line"></i> Start Instant Meeting
+              </button>
+            </div>
+
+            <!-- Join Existing Meeting -->
+            <div class="glass-card card-box">
+              <div class="card-title">
+                <i class="ri-user-add-fill" style="color: var(--accent-teal); font-size: 1.4rem;"></i>
+                <span>Join Meeting</span>
+              </div>
+              <div class="input-group">
+                <input type="text" id="joinRoomInput" class="form-input" placeholder="Enter 6-digit Room Code (e.g. 789123)" maxlength="12">
+                <button class="btn btn-secondary" id="joinMeetingBtn">
+                  Join
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Media Check Preview -->
+        <div class="glass-card preview-card">
+          <h3 style="font-size: 1.1rem; margin-bottom: 16px; align-self: flex-start; display: flex; align-items: center; gap: 8px;">
+            <i class="ri-webcam-line" style="color: var(--accent-teal);"></i> Device Check
+          </h3>
+          
+          <div class="preview-video-wrapper">
+            <video id="lobbyPreviewVideo" autoplay playsinline muted class="preview-video"></video>
+            <div class="preview-avatar" id="lobbyAvatarFallback" style="display: none;">
+              <div class="avatar-circle" id="lobbyAvatarCircle" style="background-color: #6366f1;">?</div>
+            </div>
+          </div>
+
+          <div class="preview-controls">
+            <button class="btn-icon active" id="lobbyMicToggle" title="Toggle Microphone">
+              <i class="ri-mic-line"></i>
+            </button>
+            <button class="btn-icon active" id="lobbyCamToggle" title="Toggle Camera">
+              <i class="ri-camera-line"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE MEETING ROOM -->
+    <section id="roomView" class="view-section">
+      <div class="meeting-layout">
+        
+        <!-- Main Stage Video Area -->
+        <div class="meeting-main">
+          
+          <!-- Room Header Bar -->
+          <div class="meeting-top-bar">
+            <div class="room-info">
+              <span style="font-weight: 700; font-size: 1rem;">ConnectPulse Room</span>
+              <div class="room-code-tag" id="roomCodeDisplay" title="Click to Copy Room Code">
+                <i class="ri-file-copy-line"></i> <span id="currentRoomCodeText">------</span>
+              </div>
+            </div>
+
+            <div class="call-timer" id="callTimerDisplay">
+              <i class="ri-time-line" style="color: var(--accent-teal);"></i> 00:00:00
+            </div>
+          </div>
+
+          <!-- Video Grid Display -->
+          <div class="video-grid-container" id="videoGrid" data-count="1">
+            <!-- Local User Tile -->
+            <div class="video-tile mirror" id="localVideoTile">
+              <video id="localVideo" autoplay playsinline muted></video>
+              <div class="avatar-fallback" id="localAvatarFallback" style="display: none;">
+                <div class="avatar-circle" id="localAvatarCircle" style="background-color: #6366f1;">ME</div>
+              </div>
+              <div class="tile-overlay-info">
+                <div class="tile-name-badge">
+                  <span id="localUserNameBadge">You</span>
+                </div>
+                <div class="mic-status-icon" id="localMicIcon">
+                  <i class="ri-mic-line"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Emoji Container -->
+          <div id="emojiContainer"></div>
+
+          <!-- Bottom Control Bar -->
+          <div class="controls-bar">
+            <button class="btn-icon active" id="btnToggleMic" title="Mute/Unmute Mic">
+              <i class="ri-mic-line"></i>
+            </button>
+            <button class="btn-icon active" id="btnToggleCam" title="Camera On/Off">
+              <i class="ri-camera-line"></i>
+            </button>
+            <button class="btn-icon" id="btnShareScreen" title="Share Screen">
+              <i class="ri-tv-line"></i>
+            </button>
+
+            <div style="height: 24px; width: 1px; background: var(--border-glass); margin: 0 4px;"></div>
+
+            <button class="btn-icon" id="btnToggleChat" title="Chat Panel">
+              <i class="ri-chat-3-line"></i>
+              <span class="icon-badge" id="chatUnreadBadge" style="display: none;">0</span>
+            </button>
+            <button class="btn-icon" id="btnToggleWhiteboard" title="Collaborative Whiteboard">
+              <i class="ri-palette-line"></i>
+            </button>
+            <button class="btn-icon" id="btnToggleFiles" title="Shared Files">
+              <i class="ri-folder-zip-line"></i>
+              <span class="icon-badge" id="filesBadge" style="display: none;">0</span>
+            </button>
+            <button class="btn-icon" id="btnToggleParticipants" title="Participants">
+              <i class="ri-group-line"></i>
+            </button>
+            <button class="btn-icon" id="btnRaiseHand" title="Raise Hand">
+              <i class="ri-hand-line"></i>
+            </button>
+
+            <!-- Reaction Trigger -->
+            <div style="position: relative;">
+              <button class="btn-icon" id="btnReactionTrigger" title="Send Reaction">
+                <i class="ri-emotion-happy-line"></i>
+              </button>
+              <div id="reactionPicker" class="glass-card" style="display: none; position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); padding: 8px; display: flex; gap: 8px; z-index: 60;">
+                <span class="emoji-btn" style="font-size: 1.5rem; cursor: pointer;">👏</span>
+                <span class="emoji-btn" style="font-size: 1.5rem; cursor: pointer;">❤️</span>
+                <span class="emoji-btn" style="font-size: 1.5rem; cursor: pointer;">👍</span>
+                <span class="emoji-btn" style="font-size: 1.5rem; cursor: pointer;">🎉</span>
+                <span class="emoji-btn" style="font-size: 1.5rem; cursor: pointer;">🔥</span>
+              </div>
+            </div>
+
+            <div style="height: 24px; width: 1px; background: var(--border-glass); margin: 0 4px;"></div>
+
+            <button class="btn btn-danger" id="btnLeaveRoom" style="border-radius: 24px; padding: 10px 20px;">
+              <i class="ri-phone-fill" style="transform: rotate(135deg);"></i> Leave Call
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Collapsible Side Drawer -->
+        <aside id="sideDrawer" class="side-drawer closed">
+          <div class="drawer-header">
+            <div class="drawer-tabs">
+              <button class="tab-btn active" data-tab="chatTab">
+                <i class="ri-chat-3-line"></i> Chat
+              </button>
+              <button class="tab-btn" data-tab="whiteboardTab">
+                <i class="ri-palette-line"></i> Board
+              </button>
+              <button class="tab-btn" data-tab="filesTab">
+                <i class="ri-folder-open-line"></i> Files
+              </button>
+              <button class="tab-btn" data-tab="participantsTab">
+                <i class="ri-group-line"></i> Users
+              </button>
+            </div>
+            <button class="btn-icon" id="closeDrawerBtn" style="width: 32px; height: 32px; font-size: 0.9rem; border: none; background: transparent;">
+              <i class="ri-close-line"></i>
+            </button>
+          </div>
+
+          <div class="drawer-content">
+            
+            <!-- TAB 1: CHAT -->
+            <div class="tab-pane active" id="chatTab">
+              <div class="chat-messages" id="chatMessagesContainer">
+                <div style="text-align: center; color: var(--text-dim); font-size: 0.8rem; margin: 12px 0;">
+                  <i class="ri-lock-line" style="color: var(--accent-emerald);"></i> Messages are encrypted & temporary for this room.
+                </div>
+              </div>
+              
+              <form id="chatForm" class="chat-input-area">
+                <input type="text" id="chatInput" class="form-input" placeholder="Type a message..." autocomplete="off">
+                <button type="submit" class="btn btn-primary" style="padding: 10px 14px;">
+                  <i class="ri-send-plane-fill"></i>
+                </button>
+              </form>
+            </div>
+
+            <!-- TAB 2: WHITEBOARD -->
+            <div class="tab-pane" id="whiteboardTab">
+              <div class="whiteboard-controls">
+                <button class="tool-btn active" id="wbToolPen" title="Pen Tool">
+                  <i class="ri-pencil-line"></i>
+                </button>
+                <button class="tool-btn" id="wbToolEraser" title="Eraser">
+                  <i class="ri-eraser-line"></i>
+                </button>
+                <div style="height: 18px; width: 1px; background: var(--border-glass);"></div>
+                
+                <!-- Swatches -->
+                <div class="color-swatch active" style="background: #000000;" data-color="#000000"></div>
+                <div class="color-swatch" style="background: #6366f1;" data-color="#6366f1"></div>
+                <div class="color-swatch" style="background: #ec4899;" data-color="#ec4899"></div>
+                <div class="color-swatch" style="background: #10b981;" data-color="#10b981"></div>
+                <div class="color-swatch" style="background: #f59e0b;" data-color="#f59e0b"></div>
+
+                <div style="height: 18px; width: 1px; background: var(--border-glass);"></div>
+                
+                <button class="tool-btn" id="wbClearBtn" title="Clear Canvas" style="color: var(--accent-rose);">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+                <button class="tool-btn" id="wbSaveBtn" title="Download Image">
+                  <i class="ri-download-line"></i>
+                </button>
+              </div>
+
+              <div class="whiteboard-canvas-wrapper">
+                <canvas id="whiteboardCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- TAB 3: FILES -->
+            <div class="tab-pane" id="filesTab">
+              <div class="files-dropzone" id="fileDropzone">
+                <i class="ri-upload-cloud-2-line" style="font-size: 2.2rem; color: var(--primary);"></i>
+                <p style="font-size: 0.88rem; font-weight: 600; margin-top: 8px;">Drag & Drop files here</p>
+                <p style="font-size: 0.75rem; color: var(--text-dim);">or click to browse from device</p>
+                <input type="file" id="fileInput" style="display: none;">
+              </div>
+
+              <div class="files-list" id="filesListContainer">
+                <!-- File items dynamically inserted -->
+              </div>
+            </div>
+
+            <!-- TAB 4: PARTICIPANTS -->
+            <div class="tab-pane" id="participantsTab">
+              <div style="padding: 14px 16px; font-weight: 700; font-size: 0.9rem; border-bottom: 1px solid var(--border-glass);" id="participantCountHeader">
+                In Call (1)
+              </div>
+              <div id="participantsList" style="flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+                <!-- Participants inserted dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTH MODAL (Login / Register) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <button class="modal-close" id="closeAuthModal"><i class="ri-close-line"></i></button>
+
+      <div style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px;">
+        <button id="authTabLogin" class="btn" style="flex: 1; background: var(--primary); color: white;">Sign In</button>
+        <button id="authTabRegister" class="btn" style="flex: 1; background: transparent; color: var(--text-muted);">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Email Address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="name@example.com" required>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+        </div>
+        <div id="authErrorMsg" style="color: var(--accent-rose); font-size: 0.82rem; margin-bottom: 14px; display: none;"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display: none;">
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Full Name</label>
+          <input type="text" id="regName" class="form-input" placeholder="Alex Morgan" required>
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Email Address</label>
+          <input type="email" id="regEmail" class="form-input" placeholder="alex@example.com" required>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Password (min 6 chars)</label>
+          <input type="password" id="regPassword" class="form-input" placeholder="••••••••" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SECURITY MODAL -->
+  <div class="modal-backdrop" id="securityModal">
+    <div class="modal-box" style="max-width: 500px;">
+      <button class="modal-close" id="closeSecurityModal"><i class="ri-close-line"></i></button>
+
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+          <i class="ri-shield-keyhole-fill"></i>
+        </div>
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Data Encryption & Security</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">How ConnectPulse protects your communications</p>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px; font-size: 0.85rem;">
+        <div class="glass-card" style="padding: 12px 16px;">
+          <h4 style="font-size: 0.9rem; color: var(--accent-emerald); margin-bottom: 4px;"><i class="ri-lock-2-line"></i> WebRTC DTLS-SRTP Encryption</h4>
+          <p style="color: var(--text-muted);">All audio and video media streams are directly encrypted end-to-end between peers using Datagram Transport Layer Security (DTLS) and Secure Real-time Transport Protocol (SRTP).</p>
+        </div>
+
+        <div class="glass-card" style="padding: 12px 16px;">
+          <h4 style="font-size: 0.9rem; color: var(--accent-teal); margin-bottom: 4px;"><i class="ri-key-2-line"></i> JWT Token Authentication</h4>
+          <p style="color: var(--text-muted);">User credentials are authenticated via SHA-256 password hashing (bcrypt) and signed JSON Web Tokens for session validation.</p>
+        </div>
+
+        <div class="glass-card" style="padding: 12px 16px;">
+          <h4 style="font-size: 0.9rem; color: var(--primary); margin-bottom: 4px;"><i class="ri-wifi-off-line"></i> Ephemeral Room Data</h4>
+          <p style="color: var(--text-muted);">In-meeting whiteboard canvases and live peer signaling buffers reside purely in secure server memory and expire when call sessions end.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io Library -->
+  <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Client JavaScript Modules -->
+  <script src="js/auth.js"></script>
+  <script src="js/whiteboard.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/webrtc.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

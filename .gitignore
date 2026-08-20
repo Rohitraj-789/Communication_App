@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Database files
+*.db
+*.db-wal
+*.db-shm
+
+# Uploads directory
+uploads/*
+!uploads/.gitkeep
+
+# Environment & Logs
+.env
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
